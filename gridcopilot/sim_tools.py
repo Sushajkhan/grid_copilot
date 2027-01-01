@@ -2,7 +2,7 @@ import re
 import pandapower as pp
 import pandapower.topology as top
 
-from gridcopilot.network import build_network
+from gridcopilot.network import create_network
 
 V_MIN_PU = 0.95        # under-voltage limit used for reporting
 OVERLOAD_PCT = 100.0   # loading above this is an overload
@@ -51,7 +51,7 @@ def _snapshot(net):
 
 #Checks the overall grid health, including load, generation, losses, voltage, and overloads.
 def grid_status():
-    net = build_network()
+    net = create_network()
     pp.runpp(net)
     loading = _snapshot(net)
     worst = sorted(loading.items(), key=lambda kv: -kv[1])[:5]
@@ -69,11 +69,11 @@ def grid_status():
 
 #Simulates equipment failures and analyses their impact on the electrical grid.
 def simulate_outage(elements): 
-    base = build_network()
+    base = create_network()
     pp.runpp(base)
     before = _snapshot(base)
 
-    net = build_network()
+    net = create_network()
     applied = []
     for name in elements:
         table, idx = _find(net, name)
@@ -129,7 +129,7 @@ def simulate_outage(elements):
 
 #Tests individual transmission line failures and ranks them by severity. 
 def rank_n1(top_n=5):
-    net = build_network()
+    net = create_network()
     results = []
     for name in net.line.name:
         r = simulate_outage([name])
